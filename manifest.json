@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "HRMS Auto Login",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Automatically logs into the Savvy HRMS portal using saved credentials.",
   "permissions": [
     "storage",
@@ -40,6 +40,7 @@
       ],
       "run_at": "document_end"
     },
+
     {
       "matches": [
         "https://accounts.google.com/*"

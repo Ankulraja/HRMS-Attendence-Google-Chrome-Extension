@@ -1,0 +1,161 @@
+/* Namespaced styles for HRMS Attendance Analytics Dashboard */
+
+#ag-attendance-dashboard-container {
+  font-family: 'Outfit', sans-serif !important;
+  background: radial-gradient(circle at top left, #1e293b, #0f172a, #0b0f19) !important;
+  color: #f8fafc !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5) !important;
+  padding: 20px !important;
+  margin-top: 15px !important;
+  margin-bottom: 25px !important;
+  box-sizing: border-box !important;
+  display: block !important;
+  width: 100% !important;
+}
+
+#ag-attendance-dashboard-container * {
+  box-sizing: border-box !important;
+}
+
+.ag-dashboard-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 18px !important;
+  padding-bottom: 10px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.ag-dashboard-title-wrapper {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.ag-dashboard-logo {
+  width: 24px !important;
+  height: 24px !important;
+  background: linear-gradient(135deg, #6366f1, #3b82f6) !important;
+  border-radius: 6px !important;
+  box-shadow: 0 4px 10px rgba(99, 102, 241, 0.4) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-weight: 700 !important;
+  font-size: 11px !important;
+  color: white !important;
+}
+
+.ag-dashboard-title {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+  background: linear-gradient(135deg, #ffffff, #cbd5e1) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  letter-spacing: 0.02em !important;
+}
+
+.ag-dashboard-month-badge {
+  font-size: 11px !important;
+  padding: 4px 12px !important;
+  border-radius: 9999px !important;
+  background: rgba(99, 102, 241, 0.1) !important;
+  color: #818cf8 !important;
+  font-weight: 600 !important;
+  border: 1px solid rgba(99, 102, 241, 0.15) !important;
+  letter-spacing: 0.03em !important;
+}
+
+/* Statistics Grid */
+.ag-dashboard-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+
+/* Card Styling */
+.ag-stat-card {
+  background: rgba(15, 23, 42, 0.4) !important;
+  border: 1px solid rgba(255, 255, 255, 0.04) !important;
+  border-radius: 10px !important;
+  padding: 14px 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  transition: all 0.2s ease !important;
+  min-height: 90px !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+.ag-stat-card:hover {
+  border-color: rgba(99, 102, 241, 0.25) !important;
+  transform: translateY(-2px) !important;
+  background: rgba(15, 23, 42, 0.6) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Custom left accents for specific metric cards */
+.ag-stat-card.ag-working-days { border-left: 3px solid #6366f1 !important; }
+.ag-stat-card.ag-office-days { border-left: 3px solid #3b82f6 !important; }
+.ag-stat-card.ag-wfh-days { border-left: 3px solid #a855f7 !important; }
+.ag-stat-card.ag-avg-hours { border-left: 3px solid #06b6d4 !important; }
+.ag-stat-card.ag-leaves { border-left: 3px solid #f97316 !important; }
+.ag-stat-card.ag-ar-approved { border-left: 3px solid #10b981 !important; }
+.ag-stat-card.ag-ar-pending { border-left: 3px solid #f59e0b !important; }
+.ag-stat-card.ag-lop { border-left: 3px solid #ef4444 !important; }
+.ag-stat-card.ag-attendance { 
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(59, 130, 246, 0.08)) !important;
+  border: 1px solid rgba(99, 102, 241, 0.2) !important;
+}
+
+.ag-stat-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-bottom: 6px !important;
+}
+
+.ag-stat-icon {
+  font-size: 13px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.ag-stat-title {
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  color: #94a3b8 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+}
+
+.ag-stat-value {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  color: #f8fafc !important;
+  margin-top: auto !important;
+}
+
+/* Color codes for specific stats values */
+.ag-ar-approved .ag-stat-value { color: #34d399 !important; }
+.ag-ar-pending .ag-stat-value { color: #fbbf24 !important; }
+.ag-lop .ag-stat-value { color: #f87171 !important; }
+.ag-attendance .ag-stat-value { 
+  background: linear-gradient(135deg, #818cf8, #3b82f6) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  font-size: 22px !important;
+}
+
+/* Sub-info text */
+.ag-stat-subtext {
+  font-size: 9px !important;
+  color: #64748b !important;
+  margin-top: 2px !important;
+}

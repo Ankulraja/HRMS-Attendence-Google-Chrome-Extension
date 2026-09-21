@@ -1,15 +1,40 @@
-/* Namespaced styles for HRMS Attendance Analytics Dashboard */
+/* Namespaced styles for HRMS Attendance Analytics Dashboard.
+ *
+ * The palette is sampled from the live portal at render time and written onto
+ * the container as custom properties (see applyPortalTheme in
+ * attendanceDashboard.js). The values below are fallbacks only, used when a
+ * source element is missing -- they are chosen to match the Savvy HRMS look:
+ * white surface, purple accent, light grey rules.
+ *
+ * !important throughout: the portal's own stylesheet is broad and would
+ * otherwise win on specificity inside its own page. */
 
 #ag-attendance-dashboard-container {
-  font-family: 'Outfit', sans-serif !important;
-  background: radial-gradient(circle at top left, #1e293b, #0f172a, #0b0f19) !important;
-  color: #f8fafc !important;
-  border-radius: 12px !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5) !important;
-  padding: 20px !important;
-  margin-top: 15px !important;
-  margin-bottom: 25px !important;
+  --ag-accent: #6b3fa0;
+  --ag-accent-soft: #f2edf8;
+  --ag-accent-text: #ffffff;
+  --ag-surface: #ffffff;
+  --ag-present: #fad1cb;
+  --ag-approved: #c2d69a;
+  --ag-off: #d3cfaa;
+
+  --ag-card: #ffffff;
+  --ag-border: #dcdcdc;
+  --ag-rule: #ececec;
+  --ag-text: #2f2f2f;
+  --ag-muted: #6f6f6f;
+  --ag-faint: #8c8c8c;
+
+  font-family: 'Outfit', 'Segoe UI', Arial, sans-serif !important;
+  background: var(--ag-surface) !important;
+  color: var(--ag-text) !important;
+  border: 1px solid var(--ag-border) !important;
+  border-top: 3px solid var(--ag-accent) !important;
+  border-radius: 4px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+  padding: 16px 18px !important;
+  margin-top: 12px !important;
+  margin-bottom: 14px !important;
   box-sizing: border-box !important;
   display: block !important;
   width: 100% !important;
@@ -19,143 +44,270 @@
   box-sizing: border-box !important;
 }
 
+/* Header */
 .ag-dashboard-header {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  margin-bottom: 18px !important;
+  margin-bottom: 14px !important;
   padding-bottom: 10px !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-bottom: 1px solid var(--ag-rule) !important;
 }
 
 .ag-dashboard-title-wrapper {
   display: flex !important;
   align-items: center !important;
-  gap: 10px !important;
+  gap: 8px !important;
 }
 
 .ag-dashboard-logo {
-  width: 24px !important;
-  height: 24px !important;
-  background: linear-gradient(135deg, #6366f1, #3b82f6) !important;
-  border-radius: 6px !important;
-  box-shadow: 0 4px 10px rgba(99, 102, 241, 0.4) !important;
+  width: 22px !important;
+  height: 22px !important;
+  background: var(--ag-accent) !important;
+  color: var(--ag-accent-text) !important;
+  border-radius: 4px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   font-weight: 700 !important;
   font-size: 11px !important;
-  color: white !important;
 }
 
 .ag-dashboard-title {
-  font-size: 16px !important;
+  font-size: 15px !important;
   font-weight: 700 !important;
   margin: 0 !important;
-  background: linear-gradient(135deg, #ffffff, #cbd5e1) !important;
-  -webkit-background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-  letter-spacing: 0.02em !important;
+  color: var(--ag-accent) !important;
+  letter-spacing: 0.01em !important;
 }
 
 .ag-dashboard-month-badge {
   font-size: 11px !important;
-  padding: 4px 12px !important;
-  border-radius: 9999px !important;
-  background: rgba(99, 102, 241, 0.1) !important;
-  color: #818cf8 !important;
+  padding: 3px 10px !important;
+  border-radius: 3px !important;
+  background: var(--ag-accent) !important;
+  color: var(--ag-accent-text) !important;
   font-weight: 600 !important;
-  border: 1px solid rgba(99, 102, 241, 0.15) !important;
-  letter-spacing: 0.03em !important;
+  letter-spacing: 0.02em !important;
 }
 
-/* Statistics Grid */
+/* Statistics grid */
 .ag-dashboard-grid {
   display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important;
-  gap: 12px !important;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)) !important;
+  gap: 10px !important;
   width: 100% !important;
 }
 
-/* Card Styling */
 .ag-stat-card {
-  background: rgba(15, 23, 42, 0.4) !important;
-  border: 1px solid rgba(255, 255, 255, 0.04) !important;
-  border-radius: 10px !important;
-  padding: 14px 12px !important;
+  background: var(--ag-card) !important;
+  border: 1px solid var(--ag-border) !important;
+  border-left: 3px solid var(--ag-accent) !important;
+  border-radius: 3px !important;
+  padding: 10px 12px !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: space-between !important;
-  transition: all 0.2s ease !important;
-  min-height: 90px !important;
+  transition: box-shadow 0.15s ease !important;
+  min-height: 84px !important;
   position: relative !important;
   overflow: hidden !important;
 }
 
 .ag-stat-card:hover {
-  border-color: rgba(99, 102, 241, 0.25) !important;
-  transform: translateY(-2px) !important;
-  background: rgba(15, 23, 42, 0.6) !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
 }
 
-/* Custom left accents for specific metric cards */
-.ag-stat-card.ag-working-days { border-left: 3px solid #6366f1 !important; }
-.ag-stat-card.ag-office-days { border-left: 3px solid #3b82f6 !important; }
-.ag-stat-card.ag-wfh-days { border-left: 3px solid #a855f7 !important; }
-.ag-stat-card.ag-avg-hours { border-left: 3px solid #06b6d4 !important; }
-.ag-stat-card.ag-leaves { border-left: 3px solid #f97316 !important; }
-.ag-stat-card.ag-ar-approved { border-left: 3px solid #10b981 !important; }
-.ag-stat-card.ag-ar-pending { border-left: 3px solid #f59e0b !important; }
-.ag-stat-card.ag-lop { border-left: 3px solid #ef4444 !important; }
-.ag-stat-card.ag-attendance { 
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(59, 130, 246, 0.08)) !important;
-  border: 1px solid rgba(99, 102, 241, 0.2) !important;
+/* Left accents. The attendance-status cards borrow the calendar's own
+ * legend colours so the tiles and the grid below agree. */
+.ag-stat-card.ag-avg-hours    { border-left-color: #3d8b93 !important; }
+.ag-stat-card.ag-leaves       { border-left-color: var(--ag-off) !important; }
+.ag-stat-card.ag-wfh-ar       { border-left-color: var(--ag-present) !important; }
+.ag-stat-card.ag-seven-ar     { border-left-color: var(--ag-approved) !important; }
+
+.ag-stat-card.ag-attendance {
+  background: var(--ag-accent-soft) !important;
+  border-color: var(--ag-accent) !important;
 }
 
 .ag-stat-header {
   display: flex !important;
   align-items: center !important;
   gap: 6px !important;
-  margin-bottom: 6px !important;
+  margin-bottom: 4px !important;
 }
 
 .ag-stat-icon {
-  font-size: 13px !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
 }
 
 .ag-stat-title {
-  font-size: 10.5px !important;
-  font-weight: 600 !important;
-  color: #94a3b8 !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  color: var(--ag-muted) !important;
   text-transform: uppercase !important;
   letter-spacing: 0.04em !important;
 }
 
 .ag-stat-value {
-  font-size: 20px !important;
+  font-size: 22px !important;
   font-weight: 700 !important;
-  color: #f8fafc !important;
+  color: var(--ag-text) !important;
+  line-height: 1.1 !important;
   margin-top: auto !important;
 }
 
-/* Color codes for specific stats values */
-.ag-ar-approved .ag-stat-value { color: #34d399 !important; }
-.ag-ar-pending .ag-stat-value { color: #fbbf24 !important; }
-.ag-lop .ag-stat-value { color: #f87171 !important; }
-.ag-attendance .ag-stat-value { 
-  background: linear-gradient(135deg, #818cf8, #3b82f6) !important;
-  -webkit-background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-  font-size: 22px !important;
+.ag-wfh-ar   .ag-stat-value { color: #4d7c0f !important; }
+.ag-seven-ar .ag-stat-value { color: #4d7c0f !important; }
+.ag-attendance  .ag-stat-value { color: var(--ag-accent) !important; font-size: 24px !important; }
+
+.ag-stat-subtext {
+  font-size: 9.5px !important;
+  color: var(--ag-faint) !important;
+  margin-top: 3px !important;
 }
 
-/* Sub-info text */
-.ag-stat-subtext {
-  font-size: 9px !important;
-  color: #64748b !important;
-  margin-top: 2px !important;
+/* ---------------------------------------------------------------------------
+ * Rail mode: mounted in the empty gutter left of the portal's content.
+ * Single column, compact cards, scrolls internally if the month is tall.
+ * ------------------------------------------------------------------------- */
+
+#ag-attendance-dashboard-container.ag-rail {
+  z-index: 2147483000 !important;
+  margin: 0 !important;
+  padding: 12px !important;
+  max-height: calc(100vh - 24px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12) !important;
 }
+
+#ag-attendance-dashboard-container.ag-rail .ag-dashboard-header {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  margin-bottom: 10px !important;
+  padding-bottom: 8px !important;
+}
+
+#ag-attendance-dashboard-container.ag-rail .ag-dashboard-title {
+  font-size: 14px !important;
+}
+
+#ag-attendance-dashboard-container.ag-rail .ag-dashboard-month-badge {
+  font-size: 10px !important;
+  padding: 2px 8px !important;
+}
+
+#ag-attendance-dashboard-container.ag-rail .ag-dashboard-grid {
+  grid-template-columns: 1fr !important;
+  gap: 7px !important;
+}
+
+#ag-attendance-dashboard-container.ag-rail .ag-stat-card {
+  min-height: 0 !important;
+  padding: 7px 10px !important;
+}
+
+#ag-attendance-dashboard-container.ag-rail .ag-stat-header {
+  margin-bottom: 2px !important;
+}
+
+#ag-attendance-dashboard-container.ag-rail .ag-stat-value {
+  font-size: 18px !important;
+}
+
+#ag-attendance-dashboard-container.ag-rail .ag-attendance .ag-stat-value {
+  font-size: 20px !important;
+}
+
+/* Keep the rail's own scrollbar unobtrusive */
+#ag-attendance-dashboard-container.ag-rail::-webkit-scrollbar {
+  width: 6px !important;
+}
+
+#ag-attendance-dashboard-container.ag-rail::-webkit-scrollbar-thumb {
+  background: var(--ag-border) !important;
+  border-radius: 3px !important;
+}
+
+/* Half-hour relaxation allowance — the headline tile, so it is highlighted
+ * like the attendance card, and turns red once the allowance is spent. */
+.ag-stat-card.ag-half-hours {
+  background: var(--ag-accent-soft) !important;
+  border-color: var(--ag-accent) !important;
+  border-left-color: var(--ag-accent) !important;
+}
+
+.ag-half-hours .ag-stat-value {
+  color: var(--ag-accent) !important;
+  font-size: 24px !important;
+}
+
+.ag-stat-card.ag-half-hours.ag-exhausted {
+  background: #fdf3f2 !important;
+  border-color: #c4574b !important;
+  border-left-color: #c4574b !important;
+}
+
+.ag-half-hours.ag-exhausted .ag-stat-value {
+  color: #b91c1c !important;
+}
+
+#ag-attendance-dashboard-container.ag-rail .ag-half-hours .ag-stat-value {
+  font-size: 20px !important;
+}
+
+/* Clickable tile affordance */
+.ag-stat-card.ag-clickable {
+  cursor: pointer !important;
+  user-select: none !important;
+}
+
+.ag-stat-card.ag-clickable:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16) !important;
+}
+
+.ag-stat-card.ag-clickable:focus-visible {
+  outline: 2px solid var(--ag-accent) !important;
+  outline-offset: 1px !important;
+}
+
+.ag-stat-card.ag-active {
+  box-shadow: 0 0 0 2px var(--ag-accent) !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * Calendar day ring. These cells live outside the dashboard container, so the
+ * rule is page-level and reads the accent from <html> (set in applyPortalTheme).
+ *
+ * The tint goes on the inner div, not the td: the portal paints the status
+ * colour on that div, and an inset shadow on the td would be covered by it.
+ * ------------------------------------------------------------------------- */
+
+#myCalendar td.ag-day-highlight {
+  outline: 3px solid var(--ag-accent, #6b3fa0) !important;
+  outline-offset: -3px !important;
+}
+
+#myCalendar td.ag-day-highlight > div {
+  box-shadow: inset 0 0 0 9999px var(--ag-accent-tint, rgba(107, 63, 160, 0.18)) !important;
+}
+
+/* Any allowance tile that is spent reads as depleted, not just the half-hour
+ * one. Kept generic so a future allowance picks it up for free. */
+.ag-stat-card.ag-exhausted {
+  background: #fdf3f2 !important;
+  border-color: #c4574b !important;
+  border-left-color: #c4574b !important;
+}
+
+.ag-stat-card.ag-exhausted .ag-stat-value {
+  color: #b91c1c !important;
+}
+
+.ag-stat-card.ag-office-left { border-left-color: #4a6fa5 !important; }

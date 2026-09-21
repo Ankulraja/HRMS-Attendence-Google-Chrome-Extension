@@ -23,38 +23,48 @@ window.agAttendance = window.agAttendance || {};
   }
 
   // Wait for Leave Summary to finish loading (Step 7)
+  //
+  // Only wait when there is something to wait for. findLeaveContainer() is
+  // deliberately loose -- it matches any element with "Leave" in its id, which
+  // on the calendar page hits a nav item that never loads a table. The thing
+  // parseLeaveCount() actually reads is the strict "leave type"+"availed"
+  // table, so key the decision off that and off a visible loading state.
   function waitForLeaveSummary(callback) {
+    if (window.agAttendance.findLeaveSummaryTable()) {
+      // Already rendered, nothing to wait for.
+      callback();
+      return;
+    }
+
     const target = findLeaveContainer();
-    if (!target) {
-      console.warn("HRMS Attendance Analytics: Leave summary container not found in DOM. Continuing.");
+    const isLoading = target && target.textContent.includes("Loading...");
+
+    if (!isLoading) {
+      // No leave summary on this page. Normal on the calendar screen, so this
+      // is a log, not a warning -- it used to badge the extensions page.
+      console.log("HRMS Attendance Analytics: No leave summary on this page. Leaves will count as 0.");
       callback();
       return;
     }
 
-    const checkAndRun = () => {
-      const text = target.textContent;
-      const isLoaded = !text.includes("Loading...") && (text.toLowerCase().includes("availed") || target.querySelectorAll("tr").length > 1);
-      return isLoaded;
+    let settled = false;
+    const finish = (reason) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeoutId);
+      leaveObserver.disconnect();
+      if (reason) console.log("HRMS Attendance Analytics: " + reason);
+      callback();
     };
-
-    if (checkAndRun()) {
-      callback();
-      return;
-    }
 
     // Safety timeout of 3 seconds to avoid blocking main dashboard render
     const timeoutId = setTimeout(() => {
-      console.warn("HRMS Attendance Analytics: Leave summary loading timed out. Proceeding.");
-      leaveObserver.disconnect();
-      callback();
+      finish("Leave summary still loading after 3s. Proceeding without it.");
     }, 3000);
 
-    // Observe Leave Summary container
-    const leaveObserver = new MutationObserver((mutations) => {
-      if (checkAndRun()) {
-        clearTimeout(timeoutId);
-        leaveObserver.disconnect();
-        callback();
+    const leaveObserver = new MutationObserver(() => {
+      if (window.agAttendance.findLeaveSummaryTable()) {
+        finish(null);
       }
     });
 
@@ -150,7 +160,17 @@ window.agAttendance = window.agAttendance || {};
 
         // STEP 6 - Only after parser succeeds, run calculations & render stats
         const { month, year } = window.agAttendance.getCalendarMonthAndYear(calendarRoot);
-        const leaves = window.agAttendance.parseLeaveCount();
+        const leaves = window.agAttendance.parseLeaveSummary();
+
+        // After the extension is reloaded, content scripts already injected
+        // into open tabs keep running but lose their chrome.* bridge, so any
+        // storage call throws "Extension context invalidated". That is a stale
+        // page, not a parser failure -- say so instead of painting the error.
+        if (!chrome.runtime || !chrome.runtime.id) {
+          console.log("HRMS Attendance Analytics: Extension context is gone (the extension was reloaded). Reload this page to run the dashboard.");
+          running = false;
+          return;
+        }
 
         chrome.storage.local.get(['wfhDays'], (data) => {
           const wfhDays = data.wfhDays || [];
@@ -191,7 +211,11 @@ window.agAttendance = window.agAttendance || {};
       const currentCalendar = document.querySelector("#myCalendar");
 
       const loadingDetected = currentCalendar && currentCalendar.innerText.includes("Loading...");
-      const tableReplaced = !dashboard || !parent.contains(dashboard);
+      // The dashboard may be mounted in the left gutter (on document.body)
+      // rather than beside the table, so "still present" means present in the
+      // document -- not present in this parent. Checking the parent would make
+      // every mutation look like a table swap and re-run the workflow forever.
+      const tableReplaced = !dashboard || !document.body.contains(dashboard);
 
       // Re-run if calendar is replaced, is loading, or dashboard was removed
       if (loadingDetected || tableReplaced || currentCalendar !== calendarRoot) {

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "HRMS Auto Login",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Automatically logs into the Savvy HRMS portal using saved credentials.",
   "permissions": [
     "storage",
@@ -47,6 +47,23 @@
       ],
       "js": [
         "google_content.js"
+      ],
+      "run_at": "document_end"
+    },
+
+    {
+      "matches": [
+        "*://*.savvyhrms.in/*",
+        "*://*.savvyhrms.co.in/*"
+      ],
+      "js": [
+        "content/attendanceParser.js",
+        "content/attendanceCalculator.js",
+        "content/attendanceDashboard.js",
+        "content/attendanceAnalytics.js"
+      ],
+      "css": [
+        "content/attendanceDashboard.css"
       ],
       "run_at": "document_end"
     }

@@ -13,40 +13,52 @@ window.agAttendance = window.agAttendance || {};
     return hours * 60 + minutes;
   }
 
+  // Turn a cell's text into a day-of-month number, or null.
+  //
+  // The calendar prints the day number and the punch times as one unbroken
+  // run of text: day 1 with punches 17:23/17:26 reaches us as "117:2317:26",
+  // so reading the leading digits gives 117. Strip the HH:MM tokens first --
+  // their colon anchors them unambiguously wherever they sit -- then take the
+  // leading 1-2 digit number, and only trust it if it is a real day.
+  function toDayNumber(text) {
+    if (!text) return null;
+    const stripped = text.replace(/\d{1,2}:\d{2}/g, ' ').trim();
+    const match = stripped.match(/^(\d{1,2})(?!\d)/);
+    if (!match) return null;
+    const day = parseInt(match[1], 10);
+    return day >= 1 && day <= 31 ? day : null;
+  }
+
   // Helper to extract the day number from a cell
   function extractDayNumber(cell) {
+    // The portal puts the day number in its own element:
+    //   <div class="Date" id="dvDate7">7</div>
+    const dateEl = cell.querySelector('.Date, [id^="dvDate"]');
+    if (dateEl) {
+      const day = toDayNumber(dateEl.textContent.trim());
+      if (day !== null) return day;
+    }
+
     const anchor = cell.querySelector('a');
     if (anchor) {
-      const text = anchor.textContent.trim();
-      if (/^\d+$/.test(text)) {
-        return parseInt(text, 10);
-      }
+      const day = toDayNumber(anchor.textContent.trim());
+      if (day !== null) return day;
     }
 
     const span = cell.querySelector('span');
     if (span) {
-      const text = span.textContent.trim();
-      if (/^\d+$/.test(text)) {
-        return parseInt(text, 10);
-      }
+      const day = toDayNumber(span.textContent.trim());
+      if (day !== null) return day;
     }
 
     for (const node of cell.childNodes) {
       if (node.nodeType === Node.TEXT_NODE) {
-        const text = node.textContent.trim();
-        if (/^\d+$/.test(text)) {
-          return parseInt(text, 10);
-        }
+        const day = toDayNumber(node.textContent.trim());
+        if (day !== null) return day;
       }
     }
 
-    const cellText = cell.textContent.trim();
-    const match = cellText.match(/^\d+/);
-    if (match) {
-      return parseInt(match[0], 10);
-    }
-
-    return null;
+    return toDayNumber(cell.textContent.trim());
   }
 
   // Helper to classify colors into green, yellow, red or other
@@ -166,54 +178,99 @@ window.agAttendance = window.agAttendance || {};
   }
 
   // Parse the leave summary table
+  // Find the Leave Summary table.
+  //
+  // Detection is on "availed" plus "leave": the earlier test also demanded the
+  // literal phrase "leave type", which the portal's own table never contains
+  // (its header reads TYPE | Leave | Paternity Leave), so the table was never
+  // found and the tile silently reported 0.
+  //
+  // ASP.NET nests tables, so an outer wrapper matches the text test too.
+  // Prefer the innermost candidate: fewest nested tables, then fewest cells.
   function findLeaveSummaryTable() {
-    const tables = document.querySelectorAll("table");
-    for (const table of tables) {
+    const candidates = [];
+    for (const table of document.querySelectorAll("table")) {
       const text = table.textContent.toLowerCase();
-      if (text.includes("leave type") && text.includes("availed")) {
-        return table;
+      if (text.includes("availed") && text.includes("leave")) {
+        candidates.push(table);
       }
     }
-    return null;
+    if (candidates.length === 0) return null;
+
+    candidates.sort((a, b) => {
+      const nested = a.querySelectorAll("table").length - b.querySelectorAll("table").length;
+      if (nested !== 0) return nested;
+      return a.querySelectorAll("td, th").length - b.querySelectorAll("td, th").length;
+    });
+    return candidates[0];
   }
 
-  function parseLeaveCount() {
-    const leaveTable = findLeaveSummaryTable();
+  // "0.50", "1.75", "-" -> a number, with anything non-numeric reading as 0.
+  function cellNumber(cell) {
+    const value = parseFloat((cell.textContent || "").replace(/[^0-9.\-]/g, ""));
+    return isNaN(value) ? 0 : value;
+  }
+
+  // Read one field out of the Leave Summary, summed across every leave type.
+  // Two layouts are handled, because the portal uses the first and the second
+  // is the shape the original code assumed:
+  //
+  //   A (transposed)  TYPE | Leave | Paternity Leave     <- types are columns
+  //                   Balance | 2.25 | 0.00              <- read this row
+  //
+  //   B (columnar)    Leave Type | Availed | Balance      <- types are rows
+  //                   Casual     | 2       | 3            <- read this column
+  function readLeaveField(fieldName, table) {
+    const leaveTable = table || findLeaveSummaryTable();
     if (!leaveTable) return 0;
-    
-    const rows = leaveTable.querySelectorAll("tr");
-    if (rows.length <= 1) return 0;
-    
-    const headerCells = rows[0].querySelectorAll("th, td");
-    let leaveTypeColIndex = -1;
-    let availedColIndex = -1;
-    
-    for (let i = 0; i < headerCells.length; i++) {
-      const cellText = headerCells[i].textContent.trim().toLowerCase();
-      if (cellText.includes("leave type") || cellText.includes("leave name") || cellText.includes("category")) {
-        leaveTypeColIndex = i;
-      }
-      if (cellText.includes("availed")) {
-        availedColIndex = i;
+
+    const rows = Array.from(leaveTable.querySelectorAll("tr"));
+    if (rows.length === 0) return 0;
+    const target = fieldName.toLowerCase();
+
+    // Layout A: a row with this label; sum every cell to its right.
+    for (const row of rows) {
+      const cells = Array.from(row.querySelectorAll("th, td"));
+      if (cells.length < 2) continue;
+      if (cells[0].textContent.trim().toLowerCase().startsWith(target)) {
+        return cells.slice(1).reduce((total, cell) => total + cellNumber(cell), 0);
       }
     }
-    
-    if (leaveTypeColIndex === -1) leaveTypeColIndex = 0;
-    if (availedColIndex === -1) availedColIndex = 2;
-    
-    let totalLeaves = 0;
-    for (let r = 1; r < rows.length; r++) {
-      const cells = rows[r].querySelectorAll("td");
-      if (cells.length > Math.max(leaveTypeColIndex, availedColIndex)) {
-        const availedText = cells[availedColIndex].textContent.trim();
-        const availedVal = parseFloat(availedText);
-        if (!isNaN(availedVal) && availedVal > 0) {
-          totalLeaves += availedVal;
-        }
+
+    // Layout B: a column with this header; sum it down the rows.
+    const headerCells = Array.from(rows[0].querySelectorAll("th, td"));
+    let column = -1;
+    headerCells.forEach((cell, i) => {
+      if (cell.textContent.trim().toLowerCase().includes(target)) column = i;
+    });
+
+    if (column !== -1) {
+      let total = 0;
+      for (let r = 1; r < rows.length; r++) {
+        const cells = Array.from(rows[r].querySelectorAll("td"));
+        if (cells.length > column) total += cellNumber(cells[column]);
       }
+      return total;
     }
-    
-    return totalLeaves;
+
+    return 0;
+  }
+
+  // The whole leave account in one pass over the table.
+  function parseLeaveSummary() {
+    const table = findLeaveSummaryTable();
+    if (!table) return { opening: 0, credit: 0, availed: 0, balance: 0 };
+    return {
+      opening: readLeaveField("opening", table),
+      credit: readLeaveField("credit", table),
+      availed: readLeaveField("availed", table),
+      balance: readLeaveField("balance", table)
+    };
+  }
+
+  // Kept for callers that only want the availed figure.
+  function parseLeaveCount() {
+    return readLeaveField("availed");
   }
 
   // Parse calendar cells inside calendarRoot and build day models
@@ -276,10 +333,34 @@ window.agAttendance = window.agAttendance || {};
       const cell = item.cell;
       const day = item.dayNum;
       const text = cell.textContent.toLowerCase();
-      
-      const times = cell.textContent.match(/\b\d{2}:\d{2}\b/g) || [];
-      const checkIn = times.length >= 1 ? times[0] : null;
-      const checkOut = times.length >= 2 ? times[1] : null;
+
+      // Punches live in their own elements:
+      //   <div class="firstHalf">10:19</div><div class="secondHalf">19:14</div>
+      // Read them from there. Scraping the cell's text cannot work: the day
+      // number and both times concatenate into one digit run ("710:1919:14"),
+      // which leaves \b with no boundary to anchor to and matches nothing.
+      const TIME = /\d{1,2}:\d{2}/;
+      const timeIn = (el) => {
+        if (!el) return null;
+        const m = el.textContent.match(TIME);
+        return m ? m[0] : null;
+      };
+
+      const firstHalfEl = cell.querySelector('.firstHalf');
+      const secondHalfEl = cell.querySelector('.secondHalf');
+
+      let checkIn = null;
+      let checkOut = null;
+      if (firstHalfEl || secondHalfEl) {
+        const punches = [timeIn(firstHalfEl), timeIn(secondHalfEl)].filter(Boolean);
+        checkIn = punches[0] || null;
+        checkOut = punches[1] || null;
+      } else {
+        // Fallback for any cell shape without the half divs. No \b here.
+        const times = cell.textContent.match(/\d{1,2}:\d{2}/g) || [];
+        checkIn = times[0] || null;
+        checkOut = times[1] || null;
+      }
       
       let durationMinutes = 0;
       if (checkIn && checkOut) {
@@ -290,21 +371,33 @@ window.agAttendance = window.agAttendance || {};
         }
       }
 
-      const isWeeklyOff = text.includes("weekly off") || text.includes("w-off");
-      const isHoliday = text.includes("holiday");
-      const isLeave = text.includes("leave") || text.includes("lve");
-      
-      let isARApproved = text.includes("ar approved");
-      let isApprovalPending = text.includes("approval pending") || text.includes("ar pending");
-      let isLossOfPay = text.includes("loss of pay") || text.includes("lop");
+      // The status is stated outright in a title attribute on the inner div
+      // ("Present", "Work From Home", "AR Approved", "Weekly Off"), so trust
+      // that over inferring it from the cell's pastel background.
+      const titledEl = cell.querySelector('[title]');
+      const title = titledEl ? (titledEl.getAttribute('title') || '').trim().toLowerCase() : '';
+      const says = (needle) => title.includes(needle) || text.includes(needle);
 
-      const inlineBg = cell.style.backgroundColor;
-      const computedBg = window.getComputedStyle(cell).backgroundColor;
-      const colorClassified = classifyColor(inlineBg) || classifyColor(computedBg);
-      
-      if (colorClassified === "green") isARApproved = true;
-      if (colorClassified === "yellow") isApprovalPending = true;
-      if (colorClassified === "red") isLossOfPay = true;
+      const isWeeklyOff = says("weekly off") || says("w-off");
+      const isHoliday = says("holiday");
+      const isLeave = says("leave") || says("lve");
+      const isWFH = says("work from home") || says("wfh");
+      const isPresent = title === "present";
+
+      let isARApproved = says("ar approved") || title.includes("approved");
+      let isApprovalPending = says("approval pending") || says("ar pending") || title.includes("pending");
+      let isLossOfPay = says("loss of pay") || says("lop");
+
+      // Colour is now only a backstop for cells that carry no title.
+      if (!title) {
+        const inlineBg = cell.style.backgroundColor;
+        const computedBg = window.getComputedStyle(cell).backgroundColor;
+        const colorClassified = classifyColor(inlineBg) || classifyColor(computedBg);
+
+        if (colorClassified === "green") isARApproved = true;
+        if (colorClassified === "yellow") isApprovalPending = true;
+        if (colorClassified === "red") isLossOfPay = true;
+      }
 
       const cellDate = new Date(year, month, day);
       const now = new Date();
@@ -312,6 +405,7 @@ window.agAttendance = window.agAttendance || {};
       const todayIST = new Date(istString);
       const todayStart = new Date(todayIST.getFullYear(), todayIST.getMonth(), todayIST.getDate());
       const isFuture = cellDate > todayStart;
+      const isToday = cellDate.getTime() === todayStart.getTime();
 
       return {
         day,
@@ -321,10 +415,13 @@ window.agAttendance = window.agAttendance || {};
         isWeeklyOff,
         isHoliday,
         isLeave,
+        isWFH,
+        isPresent,
         isARApproved,
         isApprovalPending,
         isLossOfPay,
         isFuture,
+        isToday,
         cellDate,
         cellElement: cell
       };
@@ -338,5 +435,8 @@ window.agAttendance = window.agAttendance || {};
   window.agAttendance.getCalendarMonthAndYear = getCalendarMonthAndYear;
   window.agAttendance.parseCalendarDays = parseCalendarDays;
   window.agAttendance.parseLeaveCount = parseLeaveCount;
+  window.agAttendance.parseLeaveSummary = parseLeaveSummary;
+  window.agAttendance.findLeaveSummaryTable = findLeaveSummaryTable;
   window.agAttendance.extractDayNumber = extractDayNumber;
+  window.agAttendance.toDayNumber = toDayNumber;
 })();

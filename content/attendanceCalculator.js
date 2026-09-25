@@ -4,12 +4,16 @@ window.agAttendance = window.agAttendance || {};
 (function() {
   // A full day is 9h00m, but the organisation allows a 5 minute grace, so
   // anything from 8h55m counts as full. A day that lands in the band
-  // [8h30m, 8h54m] instead spends one of a monthly allowance of 3 "half
-  // hour" relaxations. WFH, Leave and AR days are exempt and never spend one.
+  // [8h25m, 8h54m] instead spends one of a monthly allowance of 3 "half
+  // hour" relaxations. The grace stacks on top of the half hour, so the
+  // band's floor is 8h30m less 5m: in at 11:05, out at 19:30 is 8h25m and
+  // still a valid day, having used both. WFH, Leave and AR days are exempt
+  // and never spend one.
   const FULL_DAY_MINUTES = 540;        // 9h 00m
   const GRACE_MINUTES = 5;             // organisation's 5 minute relaxation
   const FULL_DAY_WITH_GRACE = FULL_DAY_MINUTES - GRACE_MINUTES;  // 535 = 8h 55m
   const SHORT_DAY_MINUTES = 510;       // 8h 30m
+  const SHORT_DAY_WITH_GRACE = SHORT_DAY_MINUTES - GRACE_MINUTES;  // 505 = 8h 25m
   const RELAXATION_ALLOWANCE = 3;
 
   // Attendance Regularisation comes in two flavours, but the portal labels
@@ -93,9 +97,9 @@ window.agAttendance = window.agAttendance || {};
     for (const day of dayModels) {
       const duration = calculateDuration(day.checkIn, day.checkOut);
       const hasPunches = day.checkIn && day.checkOut;
-      const isValidWorkingDay = hasPunches && duration >= SHORT_DAY_MINUTES;
+      const isValidWorkingDay = hasPunches && duration >= SHORT_DAY_WITH_GRACE;
 
-      // 1. Working Days (duration >= 8h30m)
+      // 1. Working Days (duration >= 8h25m, i.e. half hour + grace)
       if (isValidWorkingDay) {
         workingDaysCount++;
         totalWorkingMinutes += duration;
@@ -110,8 +114,9 @@ window.agAttendance = window.agAttendance || {};
         avgMinutesTotal += duration;
       }
 
-      // 1b. Half-hour relaxations. Only a day inside [8h30m, 8h54m] spends
-      // one: at 8h55m the 5 minute grace makes it a full day. Exempt days
+      // 1b. Half-hour relaxations. Only a day inside [8h25m, 8h54m] spends
+      // one: at 8h55m the 5 minute grace makes it a full day, and below
+      // 8h25m even half hour plus grace cannot cover the shortfall. Exempt days
       // (WFH, Leave, AR) never spend one whatever their duration.
       const isExempt = day.isWFH || day.isLeave || day.isARApproved;
       if (isValidWorkingDay && duration < FULL_DAY_WITH_GRACE && !isExempt) {

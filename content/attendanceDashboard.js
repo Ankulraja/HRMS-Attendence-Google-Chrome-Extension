@@ -284,7 +284,7 @@ window.agAttendance = window.agAttendance || {};
             <span class="ag-stat-title">Half Hours Left</span>
           </div>
           <div class="ag-stat-value">${stats.halfHoursRemaining}</div>
-          <div class="ag-stat-subtext">${stats.halfHoursUsed} of ${stats.halfHoursAllowance} used &middot; 8h30m&ndash;8h54m</div>
+          <div class="ag-stat-subtext">${stats.halfHoursUsed} of ${stats.halfHoursAllowance} used &middot; 8h25m&ndash;8h54m</div>
         </div>
 
         <!-- 1. WFH AR allowance -->

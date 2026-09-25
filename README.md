@@ -40,3 +40,38 @@ The extension works automatically while securely managing your sign-in process. 
 4. **Google Account Selection**: If the handshake is valid (within 30 seconds) and you are presented with the account chooser, it automatically selects your work email account.
 5. **Fallback Mechanism**: If the Google login fails or times out, the extension will fall back to using your configured Username and Password (if provided in the settings).
 6. **Automatic Check-in**: After successfully landing on the HRMS Dashboard, the extension automatically finds and clicks the "Mark Present" button.
+
+---
+
+## 📈 Attendance Insights Dashboard
+
+On the Attendance Calendar page the extension adds an **Attendance Insights** panel with these tiles:
+
+| Tile | What it shows |
+|---|---|
+| ⏳ Half Hours Left | Half-hour relaxations left this month (3 per month) |
+| 🏠 WFH AR Left | AR days with no punches, counted against the WFH AR allowance (2) |
+| 🕗 7 Hr AR Left | AR days with punches, plus any WFH AR over its limit (2) |
+| 🏢 Office Days Left | Weekdays from tomorrow to month end that are not WFH, weekly off or holiday |
+| ⏱ Avg Work Hours | Average hours over actual office days (WFH, AR and leave are excluded) |
+| 📅 Leaves Left | Leave balance and leaves availed, from the Leave Summary |
+| 🎯 Attendance % | Present or WFH days ÷ past working days (today is not counted) |
+
+Click a tile to highlight the matching days on the calendar.
+
+### ⏳ Half-Hour Relaxation Rule
+
+A full day is **9h 00m**. Two relaxations apply, and they **stack**:
+
+- **5-minute grace**: always available, so anything from **8h 55m** counts as a full day.
+- **Half-hour relaxation**: 3 per month. It covers a day of 8h 30m, and with the 5-minute grace on top it reaches down to **8h 25m**.
+
+| Time worked | Result |
+|---|---|
+| 8h 55m or more | Full day (grace only, no half hour used) |
+| **8h 25m – 8h 54m** | Valid day, **uses 1 half hour** |
+| Below 8h 25m | Short day (not covered) |
+
+**Example:** in at **11:05**, out at **19:30** = **8h 25m**. This uses both the 30-minute and the 5-minute window, so it counts as one half hour used.
+
+WFH, Leave and AR days never use a half hour, however long they are.

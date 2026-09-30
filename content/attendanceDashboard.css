@@ -121,7 +121,6 @@
 /* Left accents. The attendance-status cards borrow the calendar's own
  * legend colours so the tiles and the grid below agree. */
 .ag-stat-card.ag-avg-hours    { border-left-color: #3d8b93 !important; }
-.ag-stat-card.ag-leaves       { border-left-color: var(--ag-off) !important; }
 .ag-stat-card.ag-wfh-ar       { border-left-color: var(--ag-present) !important; }
 .ag-stat-card.ag-seven-ar     { border-left-color: var(--ag-approved) !important; }
 
@@ -236,7 +235,7 @@
 }
 
 /* Half-hour relaxation allowance — the headline tile, so it is highlighted
- * like the attendance card, and turns red once the allowance is spent. */
+ * like the attendance card. Its status colour comes from the level rules below. */
 .ag-stat-card.ag-half-hours {
   background: var(--ag-accent-soft) !important;
   border-color: var(--ag-accent) !important;
@@ -246,16 +245,6 @@
 .ag-half-hours .ag-stat-value {
   color: var(--ag-accent) !important;
   font-size: 24px !important;
-}
-
-.ag-stat-card.ag-half-hours.ag-exhausted {
-  background: #fdf3f2 !important;
-  border-color: #c4574b !important;
-  border-left-color: #c4574b !important;
-}
-
-.ag-half-hours.ag-exhausted .ag-stat-value {
-  color: #b91c1c !important;
 }
 
 #ag-attendance-dashboard-container.ag-rail .ag-half-hours .ag-stat-value {
@@ -298,15 +287,37 @@
   box-shadow: inset 0 0 0 9999px var(--ag-accent-tint, rgba(107, 63, 160, 0.18)) !important;
 }
 
-/* Any allowance tile that is spent reads as depleted, not just the half-hour
- * one. Kept generic so a future allowance picks it up for free. */
-.ag-stat-card.ag-exhausted {
+/* Status levels: green (good), yellow (warn), red (bad). Set in
+ * attendanceDashboard.js from what is left of an allowance, or from the
+ * average / attendance thresholds. Scoped under the container id so they win
+ * over the per-tile colours above. */
+#ag-attendance-dashboard-container .ag-stat-card.ag-level-good {
+  background: #eff8ee !important;
+  border-color: #6aa84f !important;
+  border-left-color: #3f8f3a !important;
+}
+
+#ag-attendance-dashboard-container .ag-level-good .ag-stat-value {
+  color: #2e7d32 !important;
+}
+
+#ag-attendance-dashboard-container .ag-stat-card.ag-level-warn {
+  background: #fdf8e4 !important;
+  border-color: #e0b43c !important;
+  border-left-color: #d49b0b !important;
+}
+
+#ag-attendance-dashboard-container .ag-level-warn .ag-stat-value {
+  color: #a16207 !important;
+}
+
+#ag-attendance-dashboard-container .ag-stat-card.ag-level-bad {
   background: #fdf3f2 !important;
   border-color: #c4574b !important;
   border-left-color: #c4574b !important;
 }
 
-.ag-stat-card.ag-exhausted .ag-stat-value {
+#ag-attendance-dashboard-container .ag-level-bad .ag-stat-value {
   color: #b91c1c !important;
 }
 

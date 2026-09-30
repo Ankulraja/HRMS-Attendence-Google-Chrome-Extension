@@ -244,6 +244,42 @@ window.agAttendance = window.agAttendance || {};
   window.addEventListener('resize', queueReflow);
   window.addEventListener('scroll', queueReflow, { passive: true });
 
+  // ---------------------------------------------------------------------
+  // Status colours
+  //
+  // Each graded tile reads green, yellow or red. Allowances grade on what is
+  // left; the average and attendance grade on thresholds. A tile with nothing
+  // to grade yet (no office days, no past days) stays neutral.
+  // ---------------------------------------------------------------------
+
+  const FULL_DAY_WITH_GRACE = 535;   // 8h 55m
+  const SHORT_DAY_WITH_GRACE = 505;  // 8h 25m
+
+  function levelClass(level) {
+    return level ? ' ag-level-' + level : '';
+  }
+
+  // 3 or 2 left -> green, 1 -> yellow, 0 -> red.
+  function allowanceLevel(remaining) {
+    if (remaining >= 2) return 'good';
+    if (remaining === 1) return 'warn';
+    return 'bad';
+  }
+
+  function avgHoursLevel(stats) {
+    if (!stats.avgWorkingDays) return null;
+    if (stats.avgWorkingMinutes >= FULL_DAY_WITH_GRACE) return 'good';
+    if (stats.avgWorkingMinutes >= SHORT_DAY_WITH_GRACE) return 'warn';
+    return 'bad';
+  }
+
+  function attendanceLevel(stats) {
+    if (!stats.expectedDays) return null;
+    if (stats.attendancePercent >= 90) return 'good';
+    if (stats.attendancePercent >= 75) return 'warn';
+    return 'bad';
+  }
+
   // Render the dashboard above the calendar
   function renderAttendanceDashboard(stats, monthIdx, year, calendarRoot) {
     // 1. Remove existing container if any, and any rings it left behind
@@ -278,7 +314,7 @@ window.agAttendance = window.agAttendance || {};
       
       <div class="ag-dashboard-grid">
         <!-- 0. Half-hour relaxations remaining -->
-        <div class="ag-stat-card ag-half-hours${stats.halfHoursRemaining === 0 ? ' ag-exhausted' : ''}">
+        <div class="ag-stat-card ag-half-hours${levelClass(allowanceLevel(stats.halfHoursRemaining))}">
           <div class="ag-stat-header">
             <span class="ag-stat-icon">⏳</span>
             <span class="ag-stat-title">Half Hours Left</span>
@@ -288,7 +324,7 @@ window.agAttendance = window.agAttendance || {};
         </div>
 
         <!-- 1. WFH AR allowance -->
-        <div class="ag-stat-card ag-wfh-ar${stats.wfhArRemaining === 0 ? ' ag-exhausted' : ''}">
+        <div class="ag-stat-card ag-wfh-ar${levelClass(allowanceLevel(stats.wfhArRemaining))}">
           <div class="ag-stat-header">
             <span class="ag-stat-icon">\u{1f3e0}</span>
             <span class="ag-stat-title">WFH AR Left</span>
@@ -298,7 +334,7 @@ window.agAttendance = window.agAttendance || {};
         </div>
 
         <!-- 2. 7 Hr AR allowance -->
-        <div class="ag-stat-card ag-seven-ar${stats.sevenHourArRemaining === 0 ? ' ag-exhausted' : ''}">
+        <div class="ag-stat-card ag-seven-ar${levelClass(allowanceLevel(stats.sevenHourArRemaining))}">
           <div class="ag-stat-header">
             <span class="ag-stat-icon">\u{1f557}</span>
             <span class="ag-stat-title">7 Hr AR Left</span>
@@ -318,7 +354,7 @@ window.agAttendance = window.agAttendance || {};
         </div>
 
         <!-- 4. Avg Working Hours -->
-        <div class="ag-stat-card ag-avg-hours">
+        <div class="ag-stat-card ag-avg-hours${levelClass(avgHoursLevel(stats))}">
           <div class="ag-stat-header">
             <span class="ag-stat-icon">⏱</span>
             <span class="ag-stat-title">Avg Work Hours</span>
@@ -327,18 +363,8 @@ window.agAttendance = window.agAttendance || {};
           <div class="ag-stat-subtext">Avg of ${stats.avgWorkingDays} office day${stats.avgWorkingDays === 1 ? '' : 's'}</div>
         </div>
 
-        <!-- 5. Leaves -->
-        <div class="ag-stat-card ag-leaves">
-          <div class="ag-stat-header">
-            <span class="ag-stat-icon">📅</span>
-            <span class="ag-stat-title">Leaves Left</span>
-          </div>
-          <div class="ag-stat-value">${stats.leaveBalance}</div>
-          <div class="ag-stat-subtext">Balance &middot; ${stats.leaveAvailed} availed</div>
-        </div>
-
-        <!-- 6. Attendance % -->
-        <div class="ag-stat-card ag-attendance">
+        <!-- 5. Attendance % -->
+        <div class="ag-stat-card ag-attendance${levelClass(attendanceLevel(stats))}">
           <div class="ag-stat-header">
             <span class="ag-stat-icon">🎯</span>
             <span class="ag-stat-title">Attendance %</span>

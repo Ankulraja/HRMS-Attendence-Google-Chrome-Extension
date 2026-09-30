@@ -26,6 +26,11 @@ window.agAttendance = window.agAttendance || {};
   const SEVEN_HOUR_AR_ALLOWANCE = 2;
   const SEVEN_HOUR_MINUTES = 420;  // 7h 00m, strict -- no grace applies here
 
+  // Time after 19:30 is not credited to the average. The day itself is still
+  // judged on its full duration -- a late punch-out can make it valid, or
+  // save a half hour -- only the hours it adds to the average stop at 19:30.
+  const AVG_CUTOFF_MINUTES = 19 * 60 + 30;  // 19:30
+
   // Helper: parse "HH:MM" into total minutes
   function parseTime(timeStr) {
     if (!timeStr) return 0;
@@ -46,6 +51,14 @@ window.agAttendance = window.agAttendance || {};
       return outMins - inMins;
     }
     return 0; // Assume no overnight shifts
+  }
+
+  // Duration as credited to the average: check-out capped at 19:30.
+  function calculateAverageDuration(checkInStr, checkOutStr) {
+    if (!checkInStr || !checkOutStr) return 0;
+    const inMins = parseTime(checkInStr);
+    const outMins = Math.min(parseTime(checkOutStr), AVG_CUTOFF_MINUTES);
+    return Math.max(0, outMins - inMins);
   }
 
   // Aggregate stats based on parsed models and settings
@@ -111,7 +124,7 @@ window.agAttendance = window.agAttendance || {};
         !day.isHoliday && !day.isWeeklyOff;
       if (countsTowardAverage) {
         avgDaysCount++;
-        avgMinutesTotal += duration;
+        avgMinutesTotal += calculateAverageDuration(day.checkIn, day.checkOut);
       }
 
       // 1b. Half-hour relaxations. Only a day inside [8h25m, 8h54m] spends
@@ -215,8 +228,9 @@ window.agAttendance = window.agAttendance || {};
 
     // Average working hours, over office working days only
     let avgHoursStr = "0h 0m";
+    let avgMinutes = 0;
     if (avgDaysCount > 0) {
-      const avgMinutes = Math.round(avgMinutesTotal / avgDaysCount);
+      avgMinutes = Math.round(avgMinutesTotal / avgDaysCount);
       const h = Math.floor(avgMinutes / 60);
       const m = avgMinutes % 60;
       avgHoursStr = `${h}h ${m}m`;
@@ -262,6 +276,7 @@ window.agAttendance = window.agAttendance || {};
       officeDays: officeDaysCount,
       wfhDays: (wfhDaysActive || hasLabels) ? wfhDaysCount : "--",
       avgWorkingHours: avgHoursStr,
+      avgWorkingMinutes: avgMinutes,
       avgWorkingDays: avgDaysCount,
       leaveBalance: leaveInfo.balance || 0,
       leaveAvailed: leaveInfo.availed || 0,
@@ -276,5 +291,6 @@ window.agAttendance = window.agAttendance || {};
   // Export functions to namespace
   window.agAttendance.parseTime = parseTime;
   window.agAttendance.calculateDuration = calculateDuration;
+  window.agAttendance.calculateAverageDuration = calculateAverageDuration;
   window.agAttendance.calculateStats = calculateStats;
 })();

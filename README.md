@@ -53,11 +53,36 @@ On the Attendance Calendar page the extension adds an **Attendance Insights** pa
 | 🏠 WFH AR Left | AR days with no punches, counted against the WFH AR allowance (2) |
 | 🕗 7 Hr AR Left | AR days with punches, plus any WFH AR over its limit (2) |
 | 🏢 Office Days Left | Weekdays from tomorrow to month end that are not WFH, weekly off or holiday |
-| ⏱ Avg Work Hours | Average hours over actual office days (WFH, AR and leave are excluded) |
-| 📅 Leaves Left | Leave balance and leaves availed, from the Leave Summary |
+| ⏱ Avg Work Hours | Average hours over actual office days (WFH, AR and leave are excluded), with check-out capped at 7:30 PM |
 | 🎯 Attendance % | Present or WFH days ÷ past working days (today is not counted) |
 
 Click a tile to highlight the matching days on the calendar.
+
+### 🚦 Colour Coding
+
+Tiles turn **green**, **yellow** or **red** to show how you are doing:
+
+| Tile | 🟢 Green | 🟡 Yellow | 🔴 Red |
+|---|---|---|---|
+| ⏳ Half Hours Left | 3 or 2 left | 1 left | 0 left |
+| 🏠 WFH AR Left | 2 left | 1 left | 0 left |
+| 🕗 7 Hr AR Left | 2 left | 1 left | 0 left |
+| ⏱ Avg Work Hours | 8h 55m or more | 8h 25m – 8h 54m | Below 8h 25m |
+| 🎯 Attendance % | 90% or more | 75% – 89% | Below 75% |
+
+Avg Work Hours and Attendance % stay uncoloured until there is data (at least one office day, or one past working day). Office Days Left is not colour coded.
+
+### ⏱ Avg Work Hours: 7:30 PM Cut-off
+
+Time after **7:30 PM** is not added to the average, but the day still counts.
+
+- **Whether the day counts** is judged on the full time worked, so a late punch-out can still make a day valid or avoid using a half hour.
+- **Hours added to the average** stop at 7:30 PM.
+
+| Punches | Full duration | Added to average |
+|---|---|---|
+| 10:30 → 19:50 | 9h 20m | **9h 00m** |
+| 10:00 → 19:10 | 9h 10m | 9h 10m |
 
 ### ⏳ Half-Hour Relaxation Rule
 

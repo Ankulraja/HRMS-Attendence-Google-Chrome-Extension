@@ -72,17 +72,16 @@ Tiles turn **green**, **yellow** or **red** to show how you are doing:
 
 Avg Work Hours and Attendance % stay uncoloured until there is data (at least one office day, or one past working day). Office Days Left is not colour coded.
 
-### ⏱ Avg Work Hours: 7:30 PM Cut-off
+### ⏱ 7:30 PM Cut-off
 
-Time after **7:30 PM** is not added to the average, but the day still counts.
+The office day ends at **7:30 PM**. Time after that is not counted for the average, for whether a day is valid, or for the half-hour check.
 
-- **Whether the day counts** is judged on the full time worked, so a late punch-out can still make a day valid or avoid using a half hour.
-- **Hours added to the average** stop at 7:30 PM.
-
-| Punches | Full duration | Added to average |
-|---|---|---|
-| 10:30 → 19:50 | 9h 20m | **9h 00m** |
-| 10:00 → 19:10 | 9h 10m | 9h 10m |
+| Punches | Full duration | Counted | Half hour used? |
+|---|---|---|---|
+| 10:30 → 19:50 | 9h 20m | **9h 00m** | No |
+| 11:04 → 20:30 | 9h 26m | **8h 26m** | **Yes** |
+| 11:06 → 20:30 | 9h 24m | **8h 24m** | No, short day |
+| 10:00 → 19:10 | 9h 10m | 9h 10m | No |
 
 ### ⏳ Half-Hour Relaxation Rule
 
@@ -91,7 +90,7 @@ A full day is **9h 00m**. Two relaxations apply, and they **stack**:
 - **5-minute grace**: always available, so anything from **8h 55m** counts as a full day.
 - **Half-hour relaxation**: 3 per month. It covers a day of 8h 30m, and with the 5-minute grace on top it reaches down to **8h 25m**.
 
-| Time worked | Result |
+| Time worked (up to 7:30 PM) | Result |
 |---|---|
 | 8h 55m or more | Full day (grace only, no half hour used) |
 | **8h 25m – 8h 54m** | Valid day, **uses 1 half hour** |

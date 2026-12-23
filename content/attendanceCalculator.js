@@ -26,10 +26,10 @@ window.agAttendance = window.agAttendance || {};
   const SEVEN_HOUR_AR_ALLOWANCE = 2;
   const SEVEN_HOUR_MINUTES = 420;  // 7h 00m, strict -- no grace applies here
 
-  // Time after 19:30 is not credited to the average. The day itself is still
-  // judged on its full duration -- a late punch-out can make it valid, or
-  // save a half hour -- only the hours it adds to the average stop at 19:30.
-  const AVG_CUTOFF_MINUTES = 19 * 60 + 30;  // 19:30
+  // The office day ends at 19:30, so time after it is never credited: not to
+  // the average, not to whether the day is valid, and not to the half-hour
+  // check. In at 11:04, out at 20:30 is 8h26m and spends a half hour.
+  const DAY_END_MINUTES = 19 * 60 + 30;  // 19:30
 
   // Helper: parse "HH:MM" into total minutes
   function parseTime(timeStr) {
@@ -53,11 +53,11 @@ window.agAttendance = window.agAttendance || {};
     return 0; // Assume no overnight shifts
   }
 
-  // Duration as credited to the average: check-out capped at 19:30.
-  function calculateAverageDuration(checkInStr, checkOutStr) {
+  // Credited duration: check-out capped at 19:30.
+  function calculateCreditedDuration(checkInStr, checkOutStr) {
     if (!checkInStr || !checkOutStr) return 0;
     const inMins = parseTime(checkInStr);
-    const outMins = Math.min(parseTime(checkOutStr), AVG_CUTOFF_MINUTES);
+    const outMins = Math.min(parseTime(checkOutStr), DAY_END_MINUTES);
     return Math.max(0, outMins - inMins);
   }
 
@@ -109,13 +109,14 @@ window.agAttendance = window.agAttendance || {};
 
     for (const day of dayModels) {
       const duration = calculateDuration(day.checkIn, day.checkOut);
+      const creditedDuration = calculateCreditedDuration(day.checkIn, day.checkOut);
       const hasPunches = day.checkIn && day.checkOut;
-      const isValidWorkingDay = hasPunches && duration >= SHORT_DAY_WITH_GRACE;
+      const isValidWorkingDay = hasPunches && creditedDuration >= SHORT_DAY_WITH_GRACE;
 
-      // 1. Working Days (duration >= 8h25m, i.e. half hour + grace)
+      // 1. Working Days (credited duration >= 8h25m, i.e. half hour + grace)
       if (isValidWorkingDay) {
         workingDaysCount++;
-        totalWorkingMinutes += duration;
+        totalWorkingMinutes += creditedDuration;
       }
 
       // 1a. The subset the average is built from.
@@ -124,7 +125,7 @@ window.agAttendance = window.agAttendance || {};
         !day.isHoliday && !day.isWeeklyOff;
       if (countsTowardAverage) {
         avgDaysCount++;
-        avgMinutesTotal += calculateAverageDuration(day.checkIn, day.checkOut);
+        avgMinutesTotal += creditedDuration;
       }
 
       // 1b. Half-hour relaxations. Only a day inside [8h25m, 8h54m] spends
@@ -132,7 +133,7 @@ window.agAttendance = window.agAttendance || {};
       // 8h25m even half hour plus grace cannot cover the shortfall. Exempt days
       // (WFH, Leave, AR) never spend one whatever their duration.
       const isExempt = day.isWFH || day.isLeave || day.isARApproved;
-      if (isValidWorkingDay && duration < FULL_DAY_WITH_GRACE && !isExempt) {
+      if (isValidWorkingDay && creditedDuration < FULL_DAY_WITH_GRACE && !isExempt) {
         relaxationsUsed++;
         halfHourDays.push(day.day);
         if (day.cellElement) halfHourCells.push(day.cellElement);
@@ -291,6 +292,6 @@ window.agAttendance = window.agAttendance || {};
   // Export functions to namespace
   window.agAttendance.parseTime = parseTime;
   window.agAttendance.calculateDuration = calculateDuration;
-  window.agAttendance.calculateAverageDuration = calculateAverageDuration;
+  window.agAttendance.calculateCreditedDuration = calculateCreditedDuration;
   window.agAttendance.calculateStats = calculateStats;
 })();

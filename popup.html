@@ -77,44 +77,6 @@
       border: 1px solid rgba(99, 102, 241, 0.2);
     }
 
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    label {
-      display: block;
-      font-size: 11px;
-      font-weight: 600;
-      color: #64748b;
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .input-wrapper {
-      position: relative;
-    }
-
-    input[type="text"],
-    input[type="password"] {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #1e293b;
-      background: rgba(15, 23, 42, 0.6);
-      color: #f8fafc;
-      font-size: 13px;
-      outline: none;
-      transition: all 0.2s ease;
-    }
-
-    input[type="text"]:focus,
-    input[type="password"]:focus {
-      border-color: #6366f1;
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
-      background: rgba(15, 23, 42, 0.8);
-    }
-
     .toggle-group {
       display: flex;
       flex-direction: column;
@@ -258,17 +220,6 @@
       background: #ef4444;
     }
 
-    .info-box {
-      font-size: 11px;
-      line-height: 1.4;
-      color: #94a3b8;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 16px;
-    }
-
     /* WFH Days Styles */
     .wfh-days-container {
       margin-bottom: 20px;
@@ -355,58 +306,7 @@
         </div>
       </div>
 
-      <div class="info-box">
-        Optional: If you want, you can fill in your HRMS details below so we can log you in directly. Your password is secure and only stored locally on your system.
-      </div>
-
-      <div class="form-group">
-        <label for="username">Username / Employee ID</label>
-        <div class="input-wrapper">
-          <input type="text" id="username" placeholder="Enter username..." autocomplete="off">
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="password">Password</label>
-        <div class="input-wrapper">
-          <input type="password" id="password" placeholder="Enter password..." autocomplete="off">
-        </div>
-      </div>
-
       <div class="toggle-group">
-        <div class="toggle-row">
-          <div class="toggle-info">
-            <span class="toggle-title">Try Google First</span>
-            <span class="toggle-desc">Auto login with Google first</span>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="tryGoogleFirst" checked>
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="toggle-row">
-          <div class="toggle-info">
-            <span class="toggle-title">Enable Auto Fill</span>
-            <span class="toggle-desc">Automatically fill credentials</span>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="enabled" checked>
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="toggle-row">
-          <div class="toggle-info">
-            <span class="toggle-title">Auto Submit</span>
-            <span class="toggle-desc">Trigger login after filling</span>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="autoSubmit">
-            <span class="slider"></span>
-          </label>
-        </div>
-
         <div class="toggle-row">
           <div class="toggle-info">
             <span class="toggle-title">Auto Mark Present</span>

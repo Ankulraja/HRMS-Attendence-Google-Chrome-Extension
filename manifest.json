@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "HRMS Auto Login",
   "version": "0.5.0",
-  "description": "Automatically logs into the Savvy HRMS portal using saved credentials.",
+  "description": "Automatically logs into the Savvy HRMS portal with Google.",
   "permissions": [
     "storage",
     "alarms",

@@ -20,7 +20,7 @@ graph TD
     B --> C["3. Open chrome://extensions/ in Chrome"]
     C --> D["4. Turn ON 'Developer mode' (top-right)"]
     D --> E["5. Click 'Load unpacked' & select folder"]
-    E --> F["6. Pin the extension & Save credentials!"]
+    E --> F["6. Pin the extension & Select WFH days!"]
 
     style A fill:#6366f1,stroke:#4f46e5,stroke-width:2px,color:#fff
     style D fill:#6366f1,stroke:#4f46e5,stroke-width:2px,color:#fff
@@ -38,7 +38,7 @@ The extension works automatically while securely managing your sign-in process. 
 2. **Auto Login Attempt**: Once the HRMS portal loads, the extension attempts to click the "Login with Google" button.
 3. **Secure Handshake Protocol**: A 30-second secure handshake flag is set before redirecting to `accounts.google.com`. This ensures it only auto-selects your work email if the login was initiated by the extension.
 4. **Google Account Selection**: If the handshake is valid (within 30 seconds) and you are presented with the account chooser, it automatically selects your work email account.
-5. **Fallback Mechanism**: If the Google login fails or times out, the extension will fall back to using your configured Username and Password (if provided in the settings).
+5. **Fallback Mechanism**: If the Google login fails, you log in manually on the HRMS page. It does not store any username or password.
 6. **Automatic Check-in**: After successfully landing on the HRMS Dashboard, the extension automatically finds and clicks the "Mark Present" button.
 
 ---

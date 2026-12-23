@@ -18,24 +18,6 @@ function getISTDayOfWeek() {
   return istDate.getDay();
 }
 
-function setInputValue(element, value) {
-  element.value = value;
-  element.dispatchEvent(new Event('input', { bubbles: true }));
-  element.dispatchEvent(new Event('change', { bubbles: true }));
-}
-
-function findLoginButton() {
-  const btn = document.querySelector('#btnLogin') || document.querySelector('.btn-login') || document.querySelector('button[type="submit"]');
-  if (btn) return btn;
-
-  const elements = Array.from(document.querySelectorAll('div, button, input[type="submit"], input[type="button"], a'));
-  return elements.find(el => {
-    const text = el.textContent ? el.textContent.trim() : '';
-    const val = el.value ? el.value.trim() : '';
-    return text.toLowerCase() === 'login' || val.toLowerCase() === 'login';
-  });
-}
-
 function findGoogleLoginButton() {
   const elements = Array.from(document.querySelectorAll('div, a, button, span'));
   return elements.find(el => {
@@ -70,7 +52,7 @@ function injectFailureBanner() {
     </div>
     <div style="color: #cbd5e1;">
       I am unable to open the HRMS via Google Login. 
-      You can fill in your credentials manually below, or click the <strong>HRMS Auto Login</strong> extension icon (🧩) to configure them so I can autofill them automatically from now on.
+      Please log in manually below.
     </div>
   `;
 
@@ -100,56 +82,8 @@ function injectFailureBanner() {
   }
 }
 
-function handleFallback(usernameVal, passwordVal, isAutoSubmit, isGoogleFailure) {
-  if (!usernameVal || !passwordVal) {
-    console.log("HRMS Auto Login: Manual fallback credentials not configured.");
-    if (isGoogleFailure) {
-      injectFailureBanner();
-    }
-    return;
-  }
-
-  // Poll for form inputs to render
-  let attempts = 0;
-  const maxAttempts = 50; // 10 seconds max
-  const interval = setInterval(() => {
-    const userEl = document.querySelector('#txtUserName');
-    const passEl = document.querySelector('#txtPassword');
-
-    if (userEl && passEl) {
-      clearInterval(interval);
-      console.log("HRMS Auto Login: Autofilling fallback credentials...");
-      setInputValue(userEl, usernameVal);
-      setInputValue(passEl, passwordVal);
-
-      if (isAutoSubmit) {
-        console.log("HRMS Auto Login: Auto-submit enabled. Clicking login in 500ms...");
-        setTimeout(() => {
-          const loginBtn = findLoginButton();
-          if (loginBtn) {
-            loginBtn.click();
-          } else {
-            console.warn("HRMS Auto Login: Login button not found.");
-          }
-        }, 500);
-      }
-    }
-
-    attempts++;
-    if (attempts >= maxAttempts) {
-      clearInterval(interval);
-    }
-  }, 200);
-}
-
 function setupMarkPresentDetection() {
-  chrome.storage.local.get(['autoMarkPresent', 'enabled', 'wfhDays'], (data) => {
-    const isEnabled = data.enabled !== false;
-    if (!isEnabled) {
-      console.log("HRMS Auto Login: Extension is disabled. Skipping mark present detection.");
-      return;
-    }
-
+  chrome.storage.local.get(['autoMarkPresent', 'wfhDays'], (data) => {
     const autoMarkPresent = data.autoMarkPresent === true;
     const wfhDays = data.wfhDays || [1, 2, 3, 4, 5];
     
@@ -196,83 +130,62 @@ function setupMarkPresentDetection() {
 }
 
 function attemptAutoLogin() {
-  chrome.storage.local.get(['username', 'password', 'enabled', 'autoSubmit', 'tryGoogleFirst'], (data) => {
-    const isEnabled = data.enabled !== false;
-    const tryGoogleFirst = data.tryGoogleFirst !== false;
-    const isAutoSubmit = data.autoSubmit === true;
+  // Check if we are on a login page
+  const isLoginPage = !!document.querySelector('#txtUserName');
 
-    if (!isEnabled) {
-      console.log("HRMS Auto Login is disabled in extension settings.");
-      return;
-    }
+  if (!isLoginPage) {
+    // We are logged in! Clear google login attempt state for next session
+    sessionStorage.removeItem('hrms_google_login_state');
 
-    const usernameVal = data.username || '';
-    const passwordVal = data.password || '';
+    // Initialize Mark Present button detection and auto-click if enabled
+    setupMarkPresentDetection();
+    return;
+  }
 
-    // Check if we are on a login page
-    const isLoginPage = !!document.querySelector('#txtUserName');
+  // Attach click listener for manual clicks to authorize the account selector
+  const manualGoogleBtn = findGoogleLoginButton();
+  if (manualGoogleBtn) {
+    manualGoogleBtn.addEventListener('click', () => {
+      chrome.storage.local.set({ google_login_initiated: Date.now() });
+    });
+  }
 
-    if (!isLoginPage) {
-      // We are logged in! Clear google login attempt state for next session
-      sessionStorage.removeItem('hrms_google_login_state');
-      
-      // Initialize Mark Present button detection and auto-click if enabled
-      setupMarkPresentDetection();
-      return;
-    }
+  const googleState = sessionStorage.getItem('hrms_google_login_state');
 
-    // Attach click listener for manual clicks to authorize the account selector
-    const googleBtn = findGoogleLoginButton();
-    if (googleBtn) {
-      googleBtn.addEventListener('click', () => {
-        chrome.storage.local.set({ google_login_initiated: Date.now() });
-      });
-    }
+  if (googleState === null) {
+    // State 1: Fresh page load, attempt Google sign-in
+    console.log("HRMS Auto Login: Initiating Google Login...");
+    sessionStorage.setItem('hrms_google_login_state', 'attempting');
 
-    // We are on the login page. Check Google login first flow.
-    if (tryGoogleFirst) {
-      const googleState = sessionStorage.getItem('hrms_google_login_state');
-
-      if (googleState === null) {
-        // State 1: Fresh page load, attempt Google sign-in
-        console.log("HRMS Auto Login: Initiating Google Login...");
-        sessionStorage.setItem('hrms_google_login_state', 'attempting');
-
-        let attempts = 0;
-        const interval = setInterval(() => {
-          const googleBtn = findGoogleLoginButton();
-          if (googleBtn) {
-            clearInterval(interval);
-            console.log("HRMS Auto Login: Clicking Google Login Button.");
-            // Set timestamp to authorize google account selector click
-            chrome.storage.local.set({ google_login_initiated: Date.now() }, () => {
-              googleBtn.click();
-            });
-          }
-          attempts++;
-          if (attempts >= 25) { // 5 seconds timeout
-            clearInterval(interval);
-            console.warn("HRMS Auto Login: Google Login button not found. Falling back.");
-            handleFallback(usernameVal, passwordVal, isAutoSubmit, false);
-          }
-        }, 200);
-
-      } else if (googleState === 'attempting') {
-        // State 2: Returned to login page after Google attempt -> Google login failed
-        console.warn("HRMS Auto Login: Redirected back to login. Google login failed.");
-        sessionStorage.setItem('hrms_google_login_state', 'failed');
-        handleFallback(usernameVal, passwordVal, isAutoSubmit, true);
-
-      } else {
-        // State 3: Already failed. Do not click Google Login again to prevent loop. Use fallback.
-        console.log("HRMS Auto Login: Google Login failed earlier. Using manual fallback.");
-        handleFallback(usernameVal, passwordVal, isAutoSubmit, false);
+    let attempts = 0;
+    const interval = setInterval(() => {
+      const googleBtn = findGoogleLoginButton();
+      if (googleBtn) {
+        clearInterval(interval);
+        console.log("HRMS Auto Login: Clicking Google Login Button.");
+        // Set timestamp to authorize google account selector click
+        chrome.storage.local.set({ google_login_initiated: Date.now() }, () => {
+          googleBtn.click();
+        });
+        return;
       }
-    } else {
-      // Google Login First is disabled. Go straight to credentials fallback.
-      handleFallback(usernameVal, passwordVal, isAutoSubmit, false);
-    }
-  });
+      attempts++;
+      if (attempts >= 25) { // 5 seconds timeout
+        clearInterval(interval);
+        console.warn("HRMS Auto Login: Google Login button not found. Please log in manually.");
+      }
+    }, 200);
+
+  } else if (googleState === 'attempting') {
+    // State 2: Returned to login page after Google attempt -> Google login failed
+    console.warn("HRMS Auto Login: Redirected back to login. Google login failed.");
+    sessionStorage.setItem('hrms_google_login_state', 'failed');
+    injectFailureBanner();
+
+  } else {
+    // State 3: Already failed. Do not click Google Login again to prevent loop.
+    console.log("HRMS Auto Login: Google Login failed earlier. Please log in manually.");
+  }
 }
 
 let activeReminderModalHost = null;

@@ -13,6 +13,11 @@ async function openPortalPage() {
 // Open setup page on extension installation
 chrome.runtime.onInstalled.addListener(async (details) => {
   console.log("HRMS Auto Login Chrome Extension loaded successfully. Reason:", details.reason);
+
+  // These settings no longer exist. Drop values saved by older versions so a
+  // password is not left behind in storage.
+  await chrome.storage.local.remove(['username', 'password', 'enabled', 'tryGoogleFirst', 'autoSubmit']);
+
   if (details.reason === 'install') {
     // Initialize default empty state for WFH days to force setup
     await chrome.storage.local.set({ wfhDays: [] });
@@ -55,7 +60,6 @@ async function checkAndTriggerAttendance() {
   try {
     const data = await chrome.storage.local.get([
       'wfhDays',
-      'enabled',
       'lastHRMSOpenDate',
       'lastMarkPresentDate',
       'skipReminderDate',
@@ -64,12 +68,6 @@ async function checkAndTriggerAttendance() {
     ]);
 
     console.log("[Reminder Check] Storage data retrieved:", JSON.stringify(data));
-
-    const isEnabled = data.enabled !== false;
-    if (!isEnabled) {
-      console.log("HRMS Auto Login: Extension is disabled. Skipping check.");
-      return;
-    }
 
     const todayDateString = getTodayDateStringIST();
     
@@ -220,7 +218,6 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     try {
       const todayDateString = getTodayDateStringIST();
       const data = await chrome.storage.local.get([
-        'enabled',
         'lastMarkPresentDate',
         'skipReminderDate',
         'reminderCount'
@@ -228,13 +225,12 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 
       console.log("[onAlarm] Storage data retrieved:", JSON.stringify(data));
 
-      const isEnabled = data.enabled !== false;
       const lastMark = data.lastMarkPresentDate || "";
       const skipDate = data.skipReminderDate || "";
       const count = data.reminderCount || 0;
 
-      if (!isEnabled || lastMark === todayDateString || skipDate === todayDateString) {
-        console.log(`[onAlarm] Reminder conditions not met (enabled: ${isEnabled}, lastMark: ${lastMark}, skipDate: ${skipDate}). Skipping notification.`);
+      if (lastMark === todayDateString || skipDate === todayDateString) {
+        console.log(`[onAlarm] Reminder conditions not met (lastMark: ${lastMark}, skipDate: ${skipDate}). Skipping notification.`);
         return;
       }
 
